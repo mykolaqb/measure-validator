@@ -43,66 +43,6 @@ body {
 
 .shell { max-width: 660px; margin: 0 auto; }
 
-/* ── Instructions panel ── */
-.instr-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.btn-instr {
-  background: none;
-  border: 1px solid var(--border2);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--purple-light);
-  cursor: pointer;
-  font-family: 'DM Sans', sans-serif;
-  transition: border-color 0.15s, background 0.15s;
-  letter-spacing: 0.02em;
-}
-.btn-instr:hover { background: var(--purple-dim); border-color: var(--purple); }
-
-.instr-panel {
-  background: var(--surface);
-  border: 1px solid rgba(124,111,247,0.25);
-  border-radius: var(--radius);
-  padding: 1.4rem 1.5rem;
-  margin-bottom: 14px;
-  line-height: 1.75;
-}
-.instr-panel.hidden { display: none; }
-.instr-section-title {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--purple-light);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-  margin-top: 14px;
-}
-.instr-section-title:first-child { margin-top: 0; }
-.instr-panel p { font-size: 13px; color: var(--text); margin-bottom: 4px; }
-.instr-panel ol, .instr-panel ul { padding-left: 1.4rem; }
-.instr-panel li { font-size: 13px; color: var(--text); margin-bottom: 3px; }
-.instr-hide-btn {
-  display: block;
-  width: 100%;
-  background: none;
-  border: 1px solid var(--border2);
-  border-radius: var(--radius-sm);
-  padding: 8px;
-  font-size: 13px;
-  color: var(--purple-light);
-  cursor: pointer;
-  font-family: 'DM Sans', sans-serif;
-  margin-top: 14px;
-  transition: background 0.15s;
-}
-.instr-hide-btn:hover { background: var(--purple-dim); }
-
 /* ── Outcome banner (phases 2–4) ── */
 .outcome-banner {
   background: var(--surface);
@@ -320,37 +260,6 @@ textarea::placeholder, input::placeholder { color: var(--text3); }
 <body>
 <div class="shell">
 
-  <!-- Instructions bar (always visible) -->
-  <div class="instr-bar">
-    <span style="font-size:13px;font-weight:600;color:var(--text)">Measure Validator</span>
-    <button class="btn-instr" id="toggle-instr-top">Hide instructions</button>
-  </div>
-
-  <!-- Instructions panel -->
-  <div class="instr-panel" id="instr-panel">
-    <div class="instr-section-title">Purpose</div>
-    <p>To validate measures.</p>
-
-    <div class="instr-section-title">Circumstances</div>
-    <ol>
-      <li>When setting goals and measures for a project, learning, or team.</li>
-      <li>When an existing metric is being manipulated.</li>
-    </ol>
-
-    <div class="instr-section-title">Instructions</div>
-    <ol>
-      <li>Create a pair of people in which will be a laptop.</li>
-      <li>Open your browser from a laptop.</li>
-      <li>Type in it this link: <span style="color:var(--purple-light);font-family:'DM Mono',monospace">[link]</span></li>
-      <li>Write a learning oriented outcome.</li>
-      <li>After fulfilling every field on a page click <strong style="color:var(--text)">Next</strong>.</li>
-      <li>Repeat for other pages and fulfil the requests from the tool (if there are any).</li>
-      <li>When you're done go to the whiteboard titled <strong style="color:var(--text)">"Tool"</strong>.</li>
-      <li>Put a tick in 1 empty checkbox.</li>
-    </ol>
-
-  </div>
-
   <!-- Outcome banner (phases 2-4) -->
   <div class="outcome-banner" id="outcome-banner">
     <div class="ob-row">
@@ -430,7 +339,6 @@ textarea::placeholder, input::placeholder { color: var(--text3); }
   var gateIdx = 0;
   var hist = [];
   var editingChip = null;
-  var instrVisible = true;
 
   var vGates = [
     { q: "Do you have a reasoning why you chose this number?", expected: "Yes", isVol: true },
@@ -441,21 +349,6 @@ textarea::placeholder, input::placeholder { color: var(--text3); }
     { q: "Can somebody support you on hitting this measure?", expected: "Yes" },
     { q: "Does this measure work if applied in different circumstances?", expected: "Yes" }
   ];
-
-  /* ── instructions toggle ── */
-  function toggleInstr() {
-    instrVisible = !instrVisible;
-    var panel = document.getElementById('instr-panel');
-    var topBtn = document.getElementById('toggle-instr-top');
-    if (instrVisible) {
-      panel.classList.remove('hidden');
-      topBtn.textContent = 'Hide instructions';
-    } else {
-      panel.classList.add('hidden');
-      topBtn.textContent = 'Show instructions';
-    }
-  }
-  document.getElementById('toggle-instr-top').addEventListener('click', toggleInstr);
 
   /* ── outcome banner ── */
   function updateBanner() {
