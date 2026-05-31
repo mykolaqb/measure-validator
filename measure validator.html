@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Measure Validator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f11;
+  --surface: #17171a;
+  --surface2: #1e1e22;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.18);
+  --text: #ffffff;
+  --text2: #d0d0e0;
+  --text3: #8888a0;
+  --purple: #7c6ff7;
+  --purple-light: #a89ef9;
+  --purple-dim: rgba(124,111,247,0.15);
+  --purple-dim2: rgba(124,111,247,0.25);
+  --blue: #6ab4ff;
+  --blue-dim: rgba(106,180,255,0.13);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --red: #f75050;
+  --red-dim: rgba(247,80,80,0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.shell { max-width: 660px; margin: 0 auto; }
+
+/* ── Instructions panel ── */
+.instr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.btn-instr {
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--purple-light);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.15s, background 0.15s;
+  letter-spacing: 0.02em;
+}
+.btn-instr:hover { background: var(--purple-dim); border-color: var(--purple); }
+
+.instr-panel {
+  background: var(--surface);
+  border: 1px solid rgba(124,111,247,0.25);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 14px;
+  line-height: 1.75;
+}
+.instr-panel.hidden { display: none; }
+.instr-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple-light);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  margin-top: 14px;
+}
+.instr-section-title:first-child { margin-top: 0; }
+.instr-panel p { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+.instr-panel ol, .instr-panel ul { padding-left: 1.4rem; }
+.instr-panel li { font-size: 13px; color: var(--text); margin-bottom: 3px; }
+.instr-hide-btn {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  font-size: 13px;
+  color: var(--purple-light);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  margin-top: 14px;
+  transition: background 0.15s;
+}
+.instr-hide-btn:hover { background: var(--purple-dim); }
+
+/* ── Outcome banner (phases 2–4) ── */
+.outcome-banner {
+  background: var(--surface);
+  border: 1px solid rgba(124,111,247,0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: none;
+}
+.outcome-banner.visible { display: block; }
+.ob-row { display: flex; gap: 24px; flex-wrap: wrap; }
+.ob-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ob-label { font-size: 10px; font-weight: 600; color: var(--purple-light); letter-spacing: 0.1em; text-transform: uppercase; }
+.ob-value { font-size: 13px; color: var(--text); font-weight: 500; }
+
+/* ── Progress ── */
+.progress-bar {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 2rem; padding: 0 2px;
+}
+.prog-step {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 500; color: var(--text3); transition: color 0.2s;
+}
+.prog-step.active { color: var(--purple-light); }
+.prog-step.done { color: var(--text3); }
+.prog-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--text3); transition: background 0.2s; flex-shrink: 0;
+}
+.prog-step.active .prog-dot { background: var(--purple); }
+.prog-step.done .prog-dot { background: var(--border2); }
+.prog-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── Phase ── */
+.phase { display: none; }
+.phase.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 10px;
+}
+
+/* ── Labels ── */
+.sec-label {
+  font-size: 10px; font-weight: 600; color: var(--purple-light);
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;
+}
+
+/* ── Inputs ── */
+textarea, input[type="text"] {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  resize: none;
+  line-height: 1.5;
+  transition: border-color 0.15s;
+}
+textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--purple); }
+textarea::placeholder, input::placeholder { color: var(--text3); }
+
+/* ── Measure rows ── */
+.m-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.m-num { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; min-width: 18px; }
+.m-row input { flex: 1; }
+.del-btn {
+  background: none; border: none; cursor: pointer; color: var(--text3);
+  padding: 4px 6px; border-radius: var(--radius-sm); font-size: 16px; line-height: 1;
+  transition: color 0.15s, background 0.15s; display: flex; align-items: center;
+}
+.del-btn:hover { color: var(--red); background: var(--red-dim); }
+
+/* ── Buttons ── */
+.btn-add {
+  width: 100%; background: none; border: 1px dashed var(--border2);
+  border-radius: var(--radius-sm); padding: 8px; font-size: 13px;
+  color: var(--text3); cursor: pointer; margin-top: 4px;
+  font-family: 'DM Sans', sans-serif; transition: border-color 0.15s, color 0.15s;
+}
+.btn-add:hover { border-color: var(--purple); color: var(--purple-light); }
+
+.btn-primary {
+  background: var(--purple); border: none; border-radius: var(--radius-sm);
+  padding: 10px 22px; font-size: 14px; font-weight: 500; color: #fff;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--purple-light); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-back {
+  background: none; border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 10px 18px; font-size: 14px; color: var(--text2); cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: border-color 0.15s, color 0.15s;
+}
+.btn-back:hover { border-color: var(--purple-light); color: var(--text); }
+
+/* ── Nav ── */
+.nav-row {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-top: 12px; gap: 8px;
+}
+
+/* ── Tags ── */
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 500;
+  padding: 3px 9px; border-radius: 20px; font-family: 'DM Mono', monospace;
+}
+.tag-v { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(106,180,255,0.25); }
+.tag-q { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(106,180,255,0.25); }
+
+/* ── Classify rows ── */
+.cls-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.cls-row:last-child { border-bottom: none; }
+.cls-label { flex: 1; font-size: 14px; color: var(--text); }
+.cls-yes, .cls-no {
+  padding: 6px 18px; font-size: 13px; font-weight: 500;
+  border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--border2); background: var(--surface2);
+  color: var(--text2); font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+}
+.cls-yes:hover, .cls-no:hover { border-color: var(--purple); color: var(--purple-light); }
+.cls-yes.active { background: var(--blue-dim); border-color: rgba(106,180,255,0.4); color: var(--blue); }
+.cls-no.active { background: var(--purple-dim); border-color: rgba(124,111,247,0.4); color: var(--purple-light); }
+.cls-del { background: none; border: none; cursor: pointer; color: var(--text3); padding: 4px 6px; border-radius: var(--radius-sm); font-size: 15px; transition: color 0.15s; }
+.cls-del:hover { color: var(--red); }
+
+/* ── Two col ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.lane-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.lane-title { margin-bottom: 10px; }
+
+/* ── Chips ── */
+.chip {
+  display: flex; align-items: center; gap: 6px; padding: 6px 9px;
+  border-radius: var(--radius-sm); background: var(--surface2);
+  border: 1px solid var(--border); margin-bottom: 6px;
+  font-size: 13px; color: var(--text2); transition: all 0.15s;
+}
+.chip.current { border-color: var(--blue); background: var(--blue-dim); color: var(--blue); }
+.chip.done { opacity: 1; color: var(--text); border-color: var(--border2); }
+.chip-name { flex: 1; }
+.chip-edit { background: none; border: none; cursor: pointer; color: var(--text3); padding: 2px 4px; font-size: 14px; border-radius: 4px; transition: color 0.15s; display: flex; align-items: center; }
+.chip-edit:hover { color: var(--purple-light); }
+.chip-del { background: none; border: none; cursor: pointer; color: var(--text3); padding: 2px 4px; font-size: 14px; border-radius: 4px; transition: color 0.15s; display: flex; align-items: center; }
+.chip-del:hover { color: var(--red); }
+.chip-editing { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.chip-editing input { flex: 1; font-size: 13px; padding: 5px 8px; }
+.chip-save { background: var(--purple-dim2); border: 1px solid rgba(124,111,247,0.35); color: var(--purple-light); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+
+/* ── Gate card ── */
+.gate-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 10px; }
+.gate-dots { display: flex; gap: 5px; margin-bottom: 1rem; }
+.gdot { height: 3px; border-radius: 2px; flex: 1; background: var(--border2); transition: background 0.2s; }
+.gdot.passed { background: var(--purple); }
+.gdot.current { background: var(--purple-light); }
+.gate-q { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 1.25rem; line-height: 1.5; }
+.gate-cur-label { font-size: 10px; font-weight: 600; color: var(--purple-light); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.gate-cur-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gate-actions { display: flex; gap: 8px; }
+.gate-yes, .gate-no {
+  flex: 1; padding: 10px 0; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  border: 1px solid var(--border2); background: var(--surface2); color: var(--text);
+}
+.gate-yes:hover, .gate-no:hover { border-color: var(--purple); color: var(--purple-light); background: var(--purple-dim); }
+
+/* ── Volume hint note ── */
+.vol-hint {
+  background: var(--surface);
+  border: 1px solid rgba(106,180,255,0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--blue);
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+.vol-hint strong { font-weight: 600; display: block; margin-bottom: 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ── Advice box ── */
+.advice-box { background: var(--surface); border: 1px solid rgba(106,180,255,0.2); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 10px; font-size: 13px; color: var(--text2); line-height: 1.7; }
+.advice-title { font-size: 11px; font-weight: 600; color: var(--blue); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.advice-box em { color: var(--text); font-style: normal; font-weight: 500; }
+
+/* ── Inline edit ── */
+.inline-edit-wrap { margin-bottom: 1rem; }
+.inline-edit-wrap input { font-size: 14px; }
+
+/* ── Warning ── */
+.warn-box { background: var(--amber-dim); border: 1px solid rgba(245,166,35,0.25); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; color: var(--amber); margin-bottom: 10px; }
+
+/* ── Result rows ── */
+.result-row { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text); }
+.result-row:last-child { border-bottom: none; }
+.empty-lane { font-size: 12px; color: var(--text3); padding: 4px 0; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Instructions bar (always visible) -->
+  <div class="instr-bar">
+    <span style="font-size:13px;font-weight:600;color:var(--text)">Measure Validator</span>
+    <button class="btn-instr" id="toggle-instr-top">Hide instructions</button>
+  </div>
+
+  <!-- Instructions panel -->
+  <div class="instr-panel" id="instr-panel">
+    <div class="instr-section-title">Purpose</div>
+    <p>To validate measures.</p>
+
+    <div class="instr-section-title">Circumstances</div>
+    <ol>
+      <li>When setting goals and measures for a project, learning, or team.</li>
+      <li>When an existing metric is being manipulated.</li>
+    </ol>
+
+    <div class="instr-section-title">Instructions</div>
+    <ol>
+      <li>Create a pair of people in which will be a laptop.</li>
+      <li>Open your browser from a laptop.</li>
+      <li>Type in it this link: <span style="color:var(--purple-light);font-family:'DM Mono',monospace">[link]</span></li>
+      <li>Write a learning oriented outcome.</li>
+      <li>After fulfilling every field on a page click <strong style="color:var(--text)">Next</strong>.</li>
+      <li>Repeat for other pages and fulfil the requests from the tool (if there are any).</li>
+      <li>When you're done go to the whiteboard titled <strong style="color:var(--text)">"Tool"</strong>.</li>
+      <li>Put a tick in 1 empty checkbox.</li>
+    </ol>
+
+  </div>
+
+  <!-- Outcome banner (phases 2-4) -->
+  <div class="outcome-banner" id="outcome-banner">
+    <div class="ob-row">
+      <div class="ob-item"><span class="ob-label">Outcome</span><span class="ob-value" id="ob-outcome">—</span></div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <div class="prog-step active" id="ps1"><div class="prog-dot"></div><span>Define</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step" id="ps2"><div class="prog-dot"></div><span>Classify</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step" id="ps3"><div class="prog-dot"></div><span>Test</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step" id="ps4"><div class="prog-dot"></div><span>Output</span></div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div id="phase1" class="phase active">
+    <div class="card">
+      <div class="sec-label">Outcome</div>
+      <textarea id="outcome" rows="2" placeholder="What outcome are you projecting to have?"></textarea>
+    </div>
+    <div class="card">
+      <div class="sec-label">Your measures</div>
+      <div id="measures-list"></div>
+      <button class="btn-add" id="p1-add">+ Add measure</button>
+    </div>
+    <div class="nav-row"><span></span><button class="btn-primary" id="p1-next">Next →</button></div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div id="phase2" class="phase">
+    <div class="card">
+      <div class="sec-label" style="margin-bottom:12px">Can each measure be tracked by counting alone?</div>
+      <div id="classify-list"></div>
+    </div>
+    <div id="p2-warn-wrap" style="display:none;margin-bottom:10px">
+      <div style="background:var(--amber-dim);border:1px solid rgba(245,166,35,0.25);border-radius:var(--radius-sm);border-bottom-left-radius:0;border-bottom-right-radius:0;padding:10px 14px;font-size:13px;color:var(--amber)" id="p2-warn"></div>
+      <div id="p2-warn-add" style="background:var(--amber-dim);border:1px solid rgba(245,166,35,0.25);border-top:none;border-bottom-left-radius:var(--radius-sm);border-bottom-right-radius:var(--radius-sm);padding:8px 14px">
+        <input type="text" id="p2-qual-input" placeholder="Name your quality measure..." style="margin-bottom:8px">
+        <button class="btn-primary" id="p2-qual-confirm" style="width:100%">+ Add quality measure</button>
+      </div>
+    </div>
+    <div id="p2-vol-warn-wrap" style="display:none;margin-bottom:10px">
+      <div style="background:var(--amber-dim);border:1px solid rgba(245,166,35,0.25);border-radius:var(--radius-sm);border-bottom-left-radius:0;border-bottom-right-radius:0;padding:10px 14px;font-size:13px;color:var(--amber)" id="p2-vol-warn"></div>
+      <div style="background:var(--amber-dim);border:1px solid rgba(245,166,35,0.25);border-top:none;border-bottom-left-radius:var(--radius-sm);border-bottom-right-radius:var(--radius-sm);padding:8px 14px">
+        <input type="text" id="p2-vol-input" placeholder="Name your volume measure..." style="margin-bottom:8px">
+        <button class="btn-primary" id="p2-vol-confirm" style="width:100%">+ Add volume measure</button>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" id="p2-back">← Back</button>
+      <button class="btn-primary" id="p2-next">Next →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div id="phase3" class="phase">
+    <div class="two-col" id="lanes-panel"></div>
+    <div id="test-area"></div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div id="phase4" class="phase">
+    <div id="output-container"></div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var measures = [];
+  var testQueue = [];
+  var testIdx = 0;
+  var gateIdx = 0;
+  var hist = [];
+  var editingChip = null;
+  var instrVisible = true;
+
+  var vGates = [
+    { q: "Do you have a reasoning why you chose this number?", expected: "Yes", isVol: true },
+    { q: "Would a changed number still deliver the same value?", inv: true, expected: "No", isVol: true }
+  ];
+  var qGates = [
+    { q: "Does hitting this measure need preparation?", expected: "Yes" },
+    { q: "Can somebody support you on hitting this measure?", expected: "Yes" },
+    { q: "Does this measure work if applied in different circumstances?", expected: "Yes" }
+  ];
+
+  /* ── instructions toggle ── */
+  function toggleInstr() {
+    instrVisible = !instrVisible;
+    var panel = document.getElementById('instr-panel');
+    var topBtn = document.getElementById('toggle-instr-top');
+    if (instrVisible) {
+      panel.classList.remove('hidden');
+      topBtn.textContent = 'Hide instructions';
+    } else {
+      panel.classList.add('hidden');
+      topBtn.textContent = 'Show instructions';
+    }
+  }
+  document.getElementById('toggle-instr-top').addEventListener('click', toggleInstr);
+
+  /* ── outcome banner ── */
+  function updateBanner() {
+    var o = document.getElementById('outcome').value.trim();
+    var banner = document.getElementById('outcome-banner');
+    if (o) {
+      document.getElementById('ob-outcome').textContent = o;
+      banner.classList.add('visible');
+    } else {
+      banner.classList.remove('visible');
+    }
+  }
+
+  /* ── phase ── */
+  function setPhase(n) {
+    document.querySelectorAll('.phase').forEach(function(p) { p.classList.remove('active'); });
+    document.getElementById('phase' + n).classList.add('active');
+    ['ps1','ps2','ps3','ps4'].forEach(function(id, i) {
+      var el = document.getElementById(id);
+      el.className = 'prog-step' + (i+1===n?' active':i+1<n?' done':'');
+    });
+    updateBanner();
+    var banner = document.getElementById('outcome-banner');
+    if (n === 1) { banner.classList.remove('visible'); }
+  }
+
+
+  /* ── phase 1 ── */
+  function addFieldRow() {
+    var list = document.getElementById('measures-list');
+    var n = list.children.length + 1;
+    var row = document.createElement('div'); row.className = 'm-row';
+    var span = document.createElement('span'); span.className = 'm-num'; span.textContent = n + '.';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Enter a measure...'; inp.className = 'measure-field';
+    var del = document.createElement('button'); del.className = 'del-btn'; del.title = 'Remove'; del.textContent = '×';
+    del.addEventListener('click', function() { row.remove(); renumberFields(); });
+    row.appendChild(span); row.appendChild(inp); row.appendChild(del);
+    list.appendChild(row);
+  }
+
+  function renumberFields() {
+    document.querySelectorAll('.m-row').forEach(function(r, i) { r.querySelector('.m-num').textContent = (i+1) + '.'; });
+  }
+
+  function getFieldValues() {
+    var out = [];
+    document.querySelectorAll('.measure-field').forEach(function(f) { if (f.value.trim()) out.push(f.value.trim()); });
+    return out;
+  }
+
+  /* ── phase 2 ── */
+  function checkAndHideWarns() {
+    var vols = measures.filter(function(m) { return m.type === 'volume'; });
+    var quals = measures.filter(function(m) { return m.type === 'quality'; });
+    if (vols.length >= 1) hideP2VolWarn();
+    if (quals.length >= 1) hideP2Warn();
+  }
+
+  function buildClassifyList() {
+    var container = document.getElementById('classify-list');
+    container.innerHTML = '';
+    measures.forEach(function(m, i) {
+      var row = document.createElement('div'); row.className = 'cls-row';
+      if (i === measures.length - 1) row.style.borderBottom = 'none';
+      var lbl = document.createElement('div'); lbl.className = 'cls-label'; lbl.textContent = m.name;
+      var yBtn = document.createElement('button'); yBtn.className = 'cls-yes' + (m.type==='volume'?' active':''); yBtn.textContent = 'Yes';
+      yBtn.addEventListener('click', function() { measures[i].type='volume'; buildClassifyList(); checkAndHideWarns(); });
+      var nBtn = document.createElement('button'); nBtn.className = 'cls-no' + (m.type==='quality'?' active':''); nBtn.textContent = 'No';
+      nBtn.addEventListener('click', function() { measures[i].type='quality'; buildClassifyList(); checkAndHideWarns(); });
+      var delBtn = document.createElement('button'); delBtn.className = 'cls-del'; delBtn.title = 'Remove'; delBtn.textContent = '×';
+      delBtn.addEventListener('click', function() { measures.splice(i,1); buildClassifyList(); });
+      row.appendChild(lbl); row.appendChild(yBtn); row.appendChild(nBtn); row.appendChild(delBtn);
+      container.appendChild(row);
+    });
+  }
+
+  /* ── lanes ── */
+  function buildLanes() {
+    var panel = document.getElementById('lanes-panel');
+    var vols = measures.filter(function(m) { return m.type==='volume'; });
+    var quals = measures.filter(function(m) { return m.type==='quality'; });
+    var curM = testIdx < testQueue.length ? measures[testQueue[testIdx]] : null;
+
+    function makeChip(m) {
+      var idx = measures.indexOf(m);
+      var isCur = m===curM, isDone = m.status==='done';
+      if (editingChip===idx) {
+        var wrap = document.createElement('div'); wrap.className = 'chip-editing';
+        var inp = document.createElement('input'); inp.type='text'; inp.value=m.finalName;
+        var saveBtn = document.createElement('button'); saveBtn.className='chip-save'; saveBtn.textContent='Save';
+        saveBtn.addEventListener('click', function() {
+          if(inp.value.trim()) m.finalName=inp.value.trim();
+          editingChip=null;
+          buildLanes();
+          // if this is the measure currently being tested, update its name in the gate card
+          if(testIdx < testQueue.length && measures[testQueue[testIdx]] === m) {
+            var nameEl = document.querySelector('.gate-cur-name');
+            if(nameEl) {
+              nameEl.childNodes[0].textContent = m.finalName + '\u00a0';
+            }
+          }
+        });
+        wrap.appendChild(inp); wrap.appendChild(saveBtn);
+        setTimeout(function(){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); }, 10);
+        return wrap;
+      }
+      var chip = document.createElement('div'); chip.className='chip'+(isCur?' current':isDone?' done':'');
+      var nameSpan = document.createElement('span'); nameSpan.className='chip-name'; nameSpan.textContent=m.finalName;
+      chip.appendChild(nameSpan);
+      if (!isDone) {
+        var editBtn = document.createElement('button'); editBtn.className='chip-edit'; editBtn.title='Edit'; editBtn.textContent='✎';
+        editBtn.addEventListener('click', function(){ editingChip=idx; buildLanes(); });
+        var delBtn = document.createElement('button'); delBtn.className='chip-del'; delBtn.title='Remove'; delBtn.textContent='×';
+        delBtn.addEventListener('click', function(){
+          var qi=testQueue.indexOf(idx); if(qi!==-1) testQueue.splice(qi,1);
+          if(testIdx>=testQueue.length) testIdx=Math.max(0,testQueue.length-1);
+          measures.splice(idx,1);
+          testQueue=testQueue.map(function(q){ return q>idx?q-1:q; });
+          buildLanes();
+          if(testQueue.length===0){ renderOutput(); } else { renderTest(); }
+        });
+        chip.appendChild(editBtn); chip.appendChild(delBtn);
+      }
+      return chip;
+    }
+
+    panel.innerHTML='';
+    var vCard=document.createElement('div'); vCard.className='lane-card';
+    var vTitle=document.createElement('div'); vTitle.className='lane-title'; vTitle.innerHTML='<span class="tag tag-v">volume measure</span>';
+    vCard.appendChild(vTitle);
+    if(vols.length){ vols.forEach(function(m){ vCard.appendChild(makeChip(m)); }); }
+    else { var ve=document.createElement('div'); ve.className='empty-lane'; ve.textContent='No volume measures'; vCard.appendChild(ve); }
+
+    var qCard=document.createElement('div'); qCard.className='lane-card';
+    var qTitle=document.createElement('div'); qTitle.className='lane-title'; qTitle.innerHTML='<span class="tag tag-q">quality measure</span>';
+    qCard.appendChild(qTitle);
+    if(quals.length){ quals.forEach(function(m){ qCard.appendChild(makeChip(m)); }); }
+    else { var qe=document.createElement('div'); qe.className='empty-lane'; qe.textContent='No quality measures'; qCard.appendChild(qe); }
+
+    panel.appendChild(vCard); panel.appendChild(qCard);
+  }
+
+  /* ── test phase ── */
+  function renderTest() {
+    editingChip=null;
+    if(testIdx>=testQueue.length){ renderOutput(); return; }
+    var m=measures[testQueue[testIdx]];
+    var gates=m.type==='volume'?vGates:qGates;
+    if(gateIdx>=gates.length){
+      m.status='done'; hist.push({ti:testIdx,gi:gates.length,act:'complete'}); testIdx++; gateIdx=0; renderTest(); return;
+    }
+    buildLanes();
+    var gate=gates[gateIdx];
+    var area=document.getElementById('test-area'); area.innerHTML='';
+
+    /* volume hint — show when testing first gate of a volume measure */
+    if(m.type==='volume' && gateIdx===0){
+      var hint=document.createElement('div'); hint.className='vol-hint';
+      hint.innerHTML='<strong>Tip</strong>Add a number to your volume measurement if it doesn\'t already contain one. To do so, click the pencil icon to edit a measurement.';
+      area.appendChild(hint);
+    }
+
+    var gc=document.createElement('div'); gc.className='gate-card';
+    var cl=document.createElement('div'); cl.className='gate-cur-label'; cl.textContent='Validation';
+    var cn=document.createElement('div'); cn.className='gate-cur-name'; cn.textContent=m.finalName+'\u00a0';
+    var tg=document.createElement('span'); tg.className='tag '+(m.type==='volume'?'tag-v':'tag-q'); tg.textContent=m.type==='volume'?'volume measure':'quality measure';
+    cn.appendChild(tg);
+
+    var dotsDiv=document.createElement('div'); dotsDiv.className='gate-dots';
+    for(var i=0;i<gates.length;i++){
+      var d=document.createElement('div'); d.className='gdot'+(i<gateIdx?' passed':i===gateIdx?' current':''); dotsDiv.appendChild(d);
+    }
+    var qDiv=document.createElement('div'); qDiv.className='gate-q'; qDiv.textContent='Gate '+(gateIdx+1)+': '+gate.q;
+    var acts=document.createElement('div'); acts.className='gate-actions'; acts.style.marginTop='1rem';
+    var yb=document.createElement('button'); yb.className='gate-yes'; yb.textContent='Yes'; yb.addEventListener('click',function(){ answerGate(true); });
+    var nb=document.createElement('button'); nb.className='gate-no'; nb.textContent='No'; nb.addEventListener('click',function(){ answerGate(false); });
+    acts.appendChild(yb); acts.appendChild(nb);
+    gc.appendChild(cl); gc.appendChild(cn); gc.appendChild(dotsDiv); gc.appendChild(qDiv); gc.appendChild(acts);
+    area.appendChild(gc);
+
+    var nav=document.createElement('div'); nav.className='nav-row';
+    var bb=document.createElement('button'); bb.className='btn-back'; bb.textContent='← Back'; bb.addEventListener('click',goBack);
+    nav.appendChild(bb); area.appendChild(nav);
+  }
+
+  function answerGate(yes) {
+    var m=measures[testQueue[testIdx]];
+    var gates=m.type==='volume'?vGates:qGates;
+    var gate=gates[gateIdx];
+    var passes=gate.inv?!yes:yes;
+    hist.push({ti:testIdx,gi:gateIdx,act:'answer',ans:yes});
+
+    if(!passes){
+      buildLanes();
+      var area=document.getElementById('test-area'); area.innerHTML='';
+      var aBox=document.createElement('div'); aBox.className='advice-box';
+      var title=document.createElement('div'); title.className='advice-title'; title.textContent='Rewrite this measure';
+      var body=document.createElement('div');
+      body.innerHTML='Rewrite this measure in a way which after answering the question <em>"'+gate.q+'"</em> the response will be <em>"'+gate.expected+'"</em>.';
+      aBox.appendChild(title); aBox.appendChild(body); area.appendChild(aBox);
+
+      var gc=document.createElement('div'); gc.className='gate-card';
+      var ch=document.createElement('div'); ch.className='gate-cur-label'; ch.textContent='Updated measure';
+      var wrap=document.createElement('div'); wrap.className='inline-edit-wrap';
+      var inp=document.createElement('input'); inp.type='text'; inp.value=m.finalName; inp.placeholder='Rewrite your measure here...';
+      wrap.appendChild(inp);
+      var applyBtn=document.createElement('button'); applyBtn.className='btn-primary'; applyBtn.style.width='100%'; applyBtn.textContent='Apply and retry gate';
+      applyBtn.addEventListener('click',function(){ if(inp.value.trim()) m.finalName=inp.value.trim(); renderTest(); });
+      gc.appendChild(ch); gc.appendChild(wrap); gc.appendChild(applyBtn); area.appendChild(gc);
+
+      var nav=document.createElement('div'); nav.className='nav-row';
+      var bb=document.createElement('button'); bb.className='btn-back'; bb.textContent='← Back'; bb.addEventListener('click',goBack);
+      nav.appendChild(bb); area.appendChild(nav);
+      setTimeout(function(){ inp.focus(); inp.select(); },10);
+      return;
+    }
+    gateIdx++; renderTest();
+  }
+
+  function goBack() {
+    if(hist.length===0){ if(testIdx===0&&gateIdx===0){ setPhase(2); buildClassifyList(); } return; }
+    var last=hist.pop();
+    if(last.act==='complete'){ testIdx=last.ti; measures[testQueue[testIdx]].status='pending'; gateIdx=(measures[testQueue[testIdx]].type==='volume'?vGates:qGates).length-1; }
+    else { testIdx=last.ti; gateIdx=last.gi; }
+    renderTest();
+  }
+
+  function renderOutput() {
+    setPhase(4);
+    var vols=measures.filter(function(m){ return m.type==='volume'; });
+    var quals=measures.filter(function(m){ return m.type==='quality'; });
+    var outcome=document.getElementById('outcome').value.trim();
+    var oc=document.getElementById('output-container'); oc.innerHTML='';
+
+    var msTitle=document.createElement('div'); msTitle.className='sec-label'; msTitle.style.marginBottom='10px'; msTitle.textContent='Your measures';
+    oc.appendChild(msTitle);
+    var grid=document.createElement('div'); grid.className='two-col';
+    function makeResultCard(items, tagClass, tagText) {
+      var card=document.createElement('div'); card.className='lane-card';
+      var title=document.createElement('div'); title.className='lane-title'; title.innerHTML='<span class="tag '+tagClass+'">'+tagText+'</span>';
+      card.appendChild(title);
+      if(items.length){ items.forEach(function(m){ var row=document.createElement('div'); row.className='result-row'; row.textContent=m.finalName; card.appendChild(row); }); }
+      else { var e=document.createElement('div'); e.className='empty-lane'; e.textContent='None'; card.appendChild(e); }
+      return card;
+    }
+    grid.appendChild(makeResultCard(vols,'tag-v','volume measure'));
+    grid.appendChild(makeResultCard(quals,'tag-q','quality measure'));
+    oc.appendChild(grid);
+
+    var nav=document.createElement('div'); nav.className='nav-row';
+    var bb=document.createElement('button'); bb.className='btn-back'; bb.textContent='← Back';
+    bb.addEventListener('click',function(){
+      var lastIdx=testQueue[testQueue.length-1]; measures[lastIdx].status='pending';
+      testIdx=testQueue.length-1; gateIdx=(measures[lastIdx].type==='volume'?vGates:qGates).length-1;
+      setPhase(3); renderTest();
+    });
+    var rb=document.createElement('button'); rb.className='btn-primary'; rb.textContent='↺ Start over'; rb.addEventListener('click',restart);
+    nav.appendChild(bb); nav.appendChild(rb); oc.appendChild(nav);
+  }
+
+  function restart() {
+    measures=[]; testQueue=[]; testIdx=0; gateIdx=0; hist=[]; editingChip=null;
+    document.getElementById('outcome').value='';
+    document.getElementById('measures-list').innerHTML='';
+    for(var i=0;i<3;i++) addFieldRow();
+    setPhase(1);
+  }
+
+  /* ── init ── */
+  document.getElementById('p1-add').addEventListener('click', addFieldRow);
+  document.getElementById('p1-next').addEventListener('click', function() {
+    var vals=getFieldValues(); if(!vals.length) return;
+    measures=vals.map(function(n){ return {name:n,type:null,finalName:n,status:'pending'}; });
+    updateBanner(); buildClassifyList(); setPhase(2);
+  });
+  function showP2Warn(msg) {
+    var wrap = document.getElementById('p2-warn-wrap');
+    var box = document.getElementById('p2-warn');
+    box.textContent = msg;
+    wrap.style.display = 'block';
+    setTimeout(function(){ document.getElementById('p2-qual-input').focus(); }, 10);
+  }
+  function hideP2Warn() {
+    document.getElementById('p2-warn-wrap').style.display = 'none';
+    document.getElementById('p2-qual-input').value = '';
+  }
+  function showP2VolWarn(msg) {
+    var box = document.getElementById('p2-vol-warn');
+    box.textContent = msg;
+    document.getElementById('p2-vol-warn-wrap').style.display = 'block';
+    setTimeout(function(){ document.getElementById('p2-vol-input').focus(); }, 10);
+  }
+  function hideP2VolWarn() {
+    document.getElementById('p2-vol-warn-wrap').style.display = 'none';
+    document.getElementById('p2-vol-input').value = '';
+  }
+
+  document.getElementById('p2-qual-confirm').addEventListener('click', function() {
+    var name = document.getElementById('p2-qual-input').value.trim();
+    if (!name) return;
+    measures.push({ name: name, type: 'quality', finalName: name, status: 'pending' });
+    hideP2Warn();
+    buildClassifyList();
+  });
+
+  document.getElementById('p2-vol-confirm').addEventListener('click', function() {
+    var name = document.getElementById('p2-vol-input').value.trim();
+    if (!name) return;
+    measures.push({ name: name, type: 'volume', finalName: name, status: 'pending' });
+    hideP2VolWarn();
+    buildClassifyList();
+  });
+
+  document.getElementById('p2-back').addEventListener('click', function(){ hideP2Warn(); hideP2VolWarn(); setPhase(1); });
+  document.getElementById('p2-next').addEventListener('click', function() {
+    hideP2Warn(); hideP2VolWarn();
+    var unclassified=measures.filter(function(m){ return !m.type; });
+    if(unclassified.length){ showP2Warn(unclassified.length+' measure(s) still need a Yes or No.'); return; }
+    var vols=measures.filter(function(m){ return m.type==='volume'; });
+    var quals=measures.filter(function(m){ return m.type==='quality'; });
+    if(!quals.length) {
+      showP2Warn('You need at least 1 quality measure (the one for which you will answer a question "Can each measure be tracked by counting alone?" as "No").');
+      return;
+    }
+    if(!vols.length) {
+      showP2VolWarn('You need at least 1 volume measure (the one for which you will answer a question "Can each measure be tracked by counting alone?" as "Yes").');
+      return;
+    }
+    hideP2Warn(); hideP2VolWarn();
+    testQueue=measures.map(function(_,i){ return i; });
+    testIdx=0; gateIdx=0; hist=[];
+    setPhase(3); renderTest();
+  });
+
+  for(var i=0;i<3;i++) addFieldRow();
+})();
+</script>
+</body>
+</html>
